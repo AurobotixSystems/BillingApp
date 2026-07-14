@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Pragadhi Vegetable and Fruit Shop — Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== HOME ===== -->
+  <div class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="shopname" id="home-shopname">Pragadhi Vegetable and Fruit Shop</div>
+      <div class="sub">Vegetable Shop · Billing App</div>
+    </div>
+    <div style="padding:0 16px;">
+      <div class="grid-2">
+        <button class="tile" onclick="go('addItem')">
+          <span class="icon">🧺</span>
+          <span class="label">Add Item</span>
+        </button>
+        <button class="tile" onclick="go('billNow')">
+          <span class="icon">🧾</span>
+          <span class="label">Bill Now</span>
+        </button>
+        <button class="tile" onclick="go('report')">
+          <span class="icon">📊</span>
+          <span class="label">Sales Report</span>
+        </button>
+        <button class="tile" onclick="go('settings')">
+          <span class="icon">⚙️</span>
+          <span class="label">Settings</span>
+        </button>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-card">
+          <div class="num" id="home-stat-revenue">₹0</div>
+          <div class="lbl">Total Sales</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="home-stat-items">0 kg</div>
+          <div class="lbl">Items Sold</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="home-stat-bills">0</div>
+          <div class="lbl">Bills</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD ITEM ===== -->
+  <div class="screen" id="screen-addItem">
+    <div class="topbar">
+      <div class="back-row">
+        <button class="back-btn" onclick="go('home')">←</button>
+        <div>
+          <div class="shopname" style="font-size:19px;">Add Item</div>
+          <div class="sub">Manage your product list</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px;">
+      <div class="section-title" style="margin-top:16px;">New Item</div>
+      <div class="field">
+        <label>Item Name</label>
+        <input type="text" id="new-item-name" placeholder="e.g. Carrot">
+      </div>
+      <div class="field">
+        <label>Price per kg (₹)</label>
+        <input type="number" id="new-item-price" placeholder="e.g. 40" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label>Photo (optional)</label>
+        <div class="photo-upload">
+          <div class="photo-preview" id="new-item-photo-preview">📷</div>
+          <input type="file" accept="image/*" capture="environment" id="new-item-photo" style="flex:1;font-size:13px;">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveNewItem()">＋ Add Item</button>
+
+      <div class="gap"></div>
+      <div class="section-title">Your Items (<span id="item-count">0</span>)</div>
+      <div id="item-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== BILL NOW ===== -->
+  <div class="screen" id="screen-billNow">
+    <div class="topbar">
+      <div class="back-row">
+        <button class="back-btn" onclick="confirmLeaveBill()">←</button>
+        <div>
+          <div class="shopname" style="font-size:19px;">Bill Now</div>
+          <div class="sub">Tap + / − to add items</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px;">
+      <div id="bill-empty-items" class="empty" style="display:none;">
+        <span class="em">🥕</span>
+        No items yet. Add items first from the Home screen.
+      </div>
+      <div class="bill-grid" id="bill-grid"></div>
+    </div>
+    <div class="ticket">
+      <div class="row">
+        <div>
+          <div class="total-lbl">Total Bill</div>
+          <div class="total-val" id="ticket-total">₹0</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:auto;padding:0 16px;color:#fff;background:rgba(255,255,255,0.15);" onclick="clearBill()">Clear</button>
+      </div>
+      <button class="btn btn-accent" onclick="go('payNow')">Pay Now →</button>
+    </div>
+  </div>
+
+  <!-- ===== PAY NOW ===== -->
+  <div class="screen" id="screen-payNow">
+    <div class="topbar">
+      <div class="back-row">
+        <button class="back-btn" onclick="go('billNow')">←</button>
+        <div>
+          <div class="shopname" style="font-size:19px;">Pay Now</div>
+          <div class="sub">Show this to the customer</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:16px 16px 0;">
+      <div class="amount-badge">
+        <div class="lbl">Amount to Pay</div>
+        <div class="val" id="pay-amount">₹0</div>
+      </div>
+      <div class="qr-box" id="qr-box">
+        <!-- filled by JS -->
+      </div>
+      <div class="gap"></div>
+      <button class="btn btn-primary" onclick="completePayment()">✓ Payment Done</button>
+      <div class="gap"></div>
+      <button class="btn btn-outline" onclick="go('billNow')">Back to Bill</button>
+    </div>
+  </div>
+
+  <!-- ===== SALES REPORT ===== -->
+  <div class="screen" id="screen-report">
+    <div class="topbar">
+      <div class="back-row">
+        <button class="back-btn" onclick="go('home')">←</button>
+        <div>
+          <div class="shopname" style="font-size:19px;">Sales Report</div>
+          <div class="sub">Track your daily business</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px;">
+      <div class="tabs">
+        <div class="tab active" data-range="today" onclick="setReportRange('today')">Today</div>
+        <div class="tab" data-range="month" onclick="setReportRange('month')">This Month</div>
+        <div class="tab" data-range="all" onclick="setReportRange('all')">All Time</div>
+      </div>
+      <div class="report-stats">
+        <div class="report-card">
+          <div class="num" id="rep-revenue">₹0</div>
+          <div class="lbl">Revenue</div>
+        </div>
+        <div class="report-card">
+          <div class="num" id="rep-qty">0 kg</div>
+          <div class="lbl">Items Sold</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="downloadCSV()">⬇ Download Report (CSV)</button>
+      <div class="gap"></div>
+      <div class="section-title">Transactions</div>
+      <div id="txn-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="screen" id="screen-settings">
+    <div class="topbar">
+      <div class="back-row">
+        <button class="back-btn" onclick="go('home')">←</button>
+        <div>
+          <div class="shopname" style="font-size:19px;">Settings</div>
+          <div class="sub">Shop details & payment QR</div>
+        </div>
+      </div>
+    </div>
+    <div style="padding:0 16px;">
+      <div class="section-title" style="margin-top:16px;">Shop Name</div>
+      <div class="field">
+        <input type="text" id="settings-shopname" placeholder="Shop name">
+      </div>
+      <button class="btn btn-outline" onclick="saveShopName()">Save Shop Name</button>
+
+      <div class="gap"></div>
+      <div class="section-title">Payment QR Code</div>
+      <div class="photo-upload">
+        <div class="photo-preview" id="settings-qr-preview">🔳</div>
+        <input type="file" accept="image/*" id="settings-qr-input" style="flex:1;font-size:13px;">
+      </div>
+      <div class="gap"></div>
+      <button class="btn btn-primary" onclick="saveQR()">Save QR Code</button>
+
+      <div class="gap"></div><div class="gap"></div>
+      <div class="section-title" style="color:var(--danger);">Danger Zone</div>
+      <button class="btn btn-danger" onclick="resetAllData()">Reset All Data</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
